@@ -3,8 +3,7 @@
 
 # Исключения: разрешить отслеживать эти папки и файлы
 !/local/
-!/news/
-!/web-form/
+!/parser_csv.php
 !/index.php
 !/.gitignore
 
