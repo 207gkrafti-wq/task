@@ -1,0 +1,5 @@
+<?
+$sSectionName = "Участникам";
+$arDirProperties = Array(
+);
+?>

@@ -3,8 +3,8 @@
 
 # Исключения: разрешить отслеживать эти папки и файлы
 !/local/
-!/news/
-!/web-form/
+!/events/
+!/include/
 !/index.php
 !/.gitignore
 
