@@ -17,6 +17,12 @@ $nameFile = 'vacancy.csv';
 $el = new CIBlockElement;
 $arProps = [];
 
+// счётчики импорта (используются в sendingData и infoFail)
+$GLOBALS['import_stats'] = [
+    'loaded' => 0,
+    'errors' => 0,
+];
+
 function getStructure($arProps, $iblockId): array
 {
     $rsProp = CIBlockPropertyEnum::GetList(
@@ -117,15 +123,72 @@ function sendingData($iblockId, $prop, $data, $el)
         "ACTIVE" => end($data) ? 'Y' : 'N',
     ];
     if ($PRODUCT_ID = $el->Add($arLoadProductArray)) {
-        echo "Добавлен элемент с ID : " . $PRODUCT_ID . "<br>";
+        $GLOBALS['import_stats']['loaded']++;
+        ?>
+        <div class="import-result import-success">
+            Добавлен элемент с ID: <strong><?= (int)$PRODUCT_ID ?></strong>
+        </div>
+        <?php
     } else {
-        echo "Error: " . $el->LAST_ERROR . '<br>';
+        $GLOBALS['import_stats']['errors']++;
+        ?>
+        <div class="import-result import-error">
+            Ошибка: <?= htmlspecialchars((string)$el->LAST_ERROR) ?>
+        </div>
+        <?php
     }
 }
 
-function infoFail($nameFile, $prop){
-    
-    
+/**
+ * infoFail — вызывается дважды:
+ *   1-й вызов — данные о файле (название, кол-во строк);
+ *   2-й вызов (в конце импорта) — итоги: загружено / ошибок.
+ */
+function infoFail($nameFile, $prop = null)
+{
+    static $stage = 0;
+    $stage++;
+
+    if ($stage === 1) {
+        $filePath = __DIR__ . '/' . $nameFile;
+        $rows = 0;
+        if (is_file($filePath) && ($fh = fopen($filePath, 'r')) !== false) {
+            fgetcsv($fh, 0, ';'); // пропускаем заголовок
+            while (fgetcsv($fh, 0, ';') !== false) {
+                $rows++;
+            }
+            fclose($fh);
+        }
+        ?>
+        <div class="import-block">
+            <div class="import-title">Файл импорта</div>
+            <div class="import-row">
+                <span class="import-label">Название</span>
+                <span class="import-value"><?= htmlspecialchars($nameFile) ?></span>
+            </div>
+            <div class="import-row">
+                <span class="import-label">Строк в файле</span>
+                <span class="import-value"><?= (int)$rows ?></span>
+            </div>
+        </div>
+        <?php
+    } else {
+        $loaded = (int)($GLOBALS['import_stats']['loaded'] ?? 0);
+        $errors = (int)($GLOBALS['import_stats']['errors'] ?? 0);
+        ?>
+        <div class="import-block import-summary">
+            <div class="import-title">Результат импорта</div>
+            <div class="import-row">
+                <span class="import-label import-ok">Загружено</span>
+                <span class="import-value"><?= $loaded ?></span>
+            </div>
+            <div class="import-row">
+                <span class="import-label import-err">Ошибок</span>
+                <span class="import-value"><?= $errors ?></span>
+            </div>
+        </div>
+        <?php
+    }
 }
 
 function readingCSV($arProps, $iblockId, $el, $nameFile)
@@ -150,5 +213,69 @@ function readingCSV($arProps, $iblockId, $el, $nameFile)
         fclose($handle);
     }
 }
-readingCSV($arProps, $iblockId, $el, $nameFile);
 ?>
+<style>
+    .import-wrap {
+        font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #222;
+        max-width: 760px;
+        margin: 24px 0;
+    }
+    .import-block {
+        border: 1px solid #d4d4d4;
+        background: #fff;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+    }
+    .import-summary { background: #f7f7f7; }
+    .import-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #666;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #e6e6e6;
+    }
+    .import-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 4px 0;
+    }
+    .import-label { color: #555; }
+    .import-value {
+        font-weight: 600;
+        color: #111;
+        font-variant-numeric: tabular-nums;
+    }
+    .import-ok  { color: #2f6b2f; }
+    .import-err { color: #a12b2b; }
+    .import-result {
+        font-family: "SF Mono", Consolas, "Courier New", monospace;
+        font-size: 13px;
+        padding: 6px 10px;
+        margin: 3px 0;
+        border-left: 3px solid;
+    }
+    .import-success {
+        border-color: #4a8a4a;
+        color: #2f5a2f;
+        background: #f3f8f3;
+    }
+    .import-error {
+        border-color: #b44444;
+        color: #8a2222;
+        background: #fbf3f3;
+    }
+</style>
+<div class="import-wrap">
+    <?php
+    infoFail($nameFile, $arProps);                 // 1) данные о файле
+    readingCSV($arProps, $iblockId, $el, $nameFile);
+    infoFail($nameFile, $arProps);                 // 2) итоги: загружено / ошибок
+    ?>
+</div>
