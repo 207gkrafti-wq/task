@@ -23,12 +23,18 @@ $templateData = [
             <dt>Дата и время</dt>
             <dd><?= HtmlFilter::encode($arResult['EVENT_DATE_TEXT']) ?></dd>
         <?php endif; ?>
+
         <?php foreach (['FORMAT', 'SEATS_LIMIT'] as $code): ?>
             <?php if (isset($props[$code])): ?>
                 <dt><?= $props[$code]['NAME'] ?></dt>
                 <dd><?= $props[$code]['DISPLAY_VALUE'] ?></dd>
             <?php endif; ?>
         <?php endforeach; ?>
+
+        <?php if ($arResult['HOST'] !== ''): ?>
+            <dt>Ведущий</dt>
+            <dd><a href="/events/hosts/#host-<?= HtmlFilter::encode($arResult['HOST']['ID']) ?>"><?= HtmlFilter::encode($arResult['HOST']['NAME']) ?></a></dd>
+        <?php endif; ?>
     </dl>
     <div class="event-card__text"><?= $arResult['DETAIL_TEXT'] ?></div>
     <p><a href="<?= $arResult['LIST_PAGE_URL'] ?>">Вся афиша</a></p>
