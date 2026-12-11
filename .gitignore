@@ -3,9 +3,7 @@
 
 # Исключения: разрешить отслеживать эти папки и файлы
 !/local/
-!/parser_csv.php
-!/vacancy.csv
-!/index.php
+/local/templates
 !/.gitignore
 
 # Внутри разрешённых папок: игнорировать служебные файлы
