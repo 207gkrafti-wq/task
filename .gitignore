@@ -6,6 +6,7 @@
 !/events/
 !/include/
 !/index.php
+!/.top.menu.php
 !/.gitignore
 
 # Внутри разрешённых папок: игнорировать служебные файлы
