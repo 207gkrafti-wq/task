@@ -5,7 +5,7 @@
 !/local/
 !/news/
 !/web-form/
-!/index.php
+/index.php
 !/.gitignore
 
 # Внутри разрешённых папок: игнорировать служебные файлы
